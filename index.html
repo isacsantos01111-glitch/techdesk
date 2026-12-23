@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="TechDesk — central de chamados de TI com visão geral, fila prioritária, SLA, abertura e acompanhamento de tickets. Projeto de Isac Santos em HTML, CSS e JavaScript puro.">
+  <meta name="theme-color" content="#eef2f8">
+  <title>TechDesk — Central de Chamados de TI</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Cpath d='M19 25h26a4 4 0 0 1 4 4v2a5 5 0 0 0 0 10v2a4 4 0 0 1-4 4H19a4 4 0 0 1-4-4v-2a5 5 0 0 0 0-10v-2a4 4 0 0 1 4-4z' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M36 26v16' stroke='%23ffffff' stroke-width='4' stroke-linecap='round' stroke-dasharray='2 6'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css?v=1">
+  <script>
+    (function () {
+      try {
+        var salvo = localStorage.getItem('techdesk.theme');
+        var prefereEscuro = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = salvo === 'dark' || salvo === 'light' ? salvo : (prefereEscuro ? 'dark' : 'light');
+      } catch (e) {
+        document.documentElement.dataset.theme = 'light';
+      }
+    })();
+  </script>
+  <script src="js/dados.js?v=1" defer></script>
+  <script src="js/script.js?v=1" defer></script>
+</head>
+
+<body>
+  <svg class="icon-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></symbol>
+    <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v1.5a2.5 2.5 0 0 0 0 5V16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1.5a2.5 2.5 0 0 0 0-5z"/><path d="M15 6v12" stroke-dasharray="2 3"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 5.5v15M8 7.5h8M8 11h6"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V11M10 20V4M16 20v-6M22 20H2"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5L22 20H2z"/><path d="M12 10v4.5M12 17.2v.1"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M21.5 2.5L10.5 13.5M21.5 2.5l-7 19-4-8-8-4z"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14-4L3 10M3 4v6h6M4 13a8 8 0 0 0 14 4l3-3M21 20v-6h-6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2.5 8.5a15 15 0 0 1 19 0M5.8 12.2a10.4 10.4 0 0 1 12.4 0M9.2 15.8a5.5 5.5 0 0 1 5.6 0"/><path d="M12 19.4h.01"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2.5"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24"><path d="M7 8V3.5h10V8M7 17H4.5A1.5 1.5 0 0 1 3 15.5v-5A1.5 1.5 0 0 1 4.5 9h15A1.5 1.5 0 0 1 21 10.5v5a1.5 1.5 0 0 1-1.5 1.5H17"/><rect x="7" y="14" width="10" height="7" rx="1.5"/><path d="M17.5 12h.01"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2.5l2.2 6.4 6.3 2.1-6.3 2.1L12 19.5l-2.2-6.4L3.5 11l6.3-2.1z"/><path d="M19 17v4M17 19h4"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></symbol>
+  </svg>
+
+  <div class="app-shell">
+    <!-- ============================== SIDEBAR ============================== -->
+    <aside class="sidebar" id="sidebar" aria-label="Navegação do TechDesk">
+      <div class="sidebar-brand">
+        <a class="brand" href="#visao" aria-label="TechDesk — início">
+          <span class="brand-mark" aria-hidden="true">
+            <svg class="ui-icon"><use href="#i-ticket"></use></svg>
+          </span>
+          <span class="brand-text">Tech<strong>Desk</strong><small>Central de TI</small></span>
+        </a>
+        <button type="button" class="icon-btn sidebar-close" id="sidebarClose" aria-label="Fechar menu">
+          <svg class="ui-icon"><use href="#i-x"></use></svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Seções">
+        <span class="nav-label">Espaço de trabalho</span>
+        <a class="nav-link is-active" href="#visao" data-nav="visao">
+          <svg class="ui-icon"><use href="#i-grid"></use></svg>
+          <span>Visão geral</span>
+        </a>
+        <a class="nav-link" href="#chamados" data-nav="chamados">
+          <svg class="ui-icon"><use href="#i-ticket"></use></svg>
+          <span>Chamados</span>
+          <span class="nav-count" id="navTicketCount">0</span>
+        </a>
+        <a class="nav-link" href="#conhecimento" data-nav="conhecimento">
+          <svg class="ui-icon"><use href="#i-book"></use></svg>
+          <span>Conhecimento</span>
+        </a>
+
+        <span class="nav-label nav-label--space">Atalhos</span>
+        <button type="button" class="nav-link nav-link--btn" id="btnNewSidebar">
+          <svg class="ui-icon"><use href="#i-plus"></use></svg>
+          <span>Abrir chamado</span>
+        </button>
+        <button type="button" class="nav-link nav-link--btn" id="btnReset">
+          <svg class="ui-icon"><use href="#i-refresh"></use></svg>
+          <span>Restaurar demo</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-card">
+        <div class="sidebar-card-head">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span>Status do time</span>
+        </div>
+        <strong id="sidebarSlaText">SLA sob controle</strong>
+        <div class="sidebar-meter"><span id="sidebarSlaFill" style="width: 72%"></span></div>
+        <small id="sidebarSlaSub">Carregando indicadores…</small>
+      </div>
+
+      <div class="analyst">
+        <span class="avatar avatar--me" aria-hidden="true">IS</span>
+        <span class="analyst-info">
+          <strong>Isac Santos</strong>
+          <small>Suporte N1 · Demo</small>
+        </span>
+        <span class="online-dot" title="Online" aria-label="Online"></span>
+      </div>
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
+
+    <!-- ================================ MAIN ================================ -->
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="icon-btn menu-btn" id="menuToggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="sidebar">
+            <svg class="ui-icon"><use href="#i-menu"></use></svg>
+          </button>
+          <nav class="crumbs" aria-label="Trilha de navegação">
+            <span>Workspace</span>
+            <span aria-hidden="true">/</span>
+            <strong id="crumbNow">Visão geral</strong>
+          </nav>
+        </div>
+
+        <label class="topbar-search search-box" for="q">
+          <svg class="ui-icon search-icon" aria-hidden="true"><use href="#i-search"></use></svg>
+          <span class="sr-only">Buscar chamados</span>
+          <input type="search" id="q" placeholder="Buscar por título, solicitante ou código..." autocomplete="off">
+          <kbd class="search-kbd">/</kbd>
+          <button type="button" class="search-clear" id="clearSearch" aria-label="Limpar busca" hidden>
+            <svg class="ui-icon" aria-hidden="true"><use href="#i-x"></use></svg>
+          </button>
+        </label>
+
+        <div class="topbar-actions">
+          <span class="date-chip" id="hoje">—</span>
+          <button type="button" class="icon-btn bell-btn" id="btnBell" aria-label="Notificações">
+            <svg class="ui-icon"><use href="#i-bell"></use></svg>
+            <span class="ping" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="icon-btn theme-toggle" id="themeToggle" aria-label="Ativar tema escuro" title="Alternar tema claro e escuro" aria-pressed="false">
+            <svg class="ui-icon icon-moon" aria-hidden="true"><use href="#i-moon"></use></svg>
+            <svg class="ui-icon icon-sun" aria-hidden="true"><use href="#i-sun"></use></svg>
+          </button>
+          <button type="button" class="btn-primary btn-new" id="btnNew">
+            <svg class="ui-icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+            <span>Novo chamado</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- ============================ VISÃO GERAL ============================ -->
+        <section class="view-section" id="visao" aria-labelledby="pageTitle">
+          <div class="page-head">
+            <div>
+              <p class="eyebrow">// Visão geral</p>
+              <h1 id="pageTitle">Central de <em>chamados</em></h1>
+              <p class="page-sub">Acompanhe a fila de TI, os prazos de SLA e o que precisa de atenção agora.</p>
+            </div>
+            <span class="saved-chip" title="Suas alterações ficam salvas neste navegador">
+              <span class="pulse-dot" aria-hidden="true"></span>
+              Dados salvos localmente
+            </span>
+          </div>
+
+          <div class="stats-grid" id="statsGrid"></div>
+
+          <div class="charts-grid">
+            <article class="panel chart-panel">
+              <div class="panel-head panel-head--row">
+                <div>
+                  <h2>Volume de chamados</h2>
+                  <p>Chamados criados e resolvidos nos últimos 7 dias</p>
+                </div>
+                <div class="chart-legend" aria-hidden="true">
+                  <span><i class="dot dot--blue"></i>Criados</span>
+                  <span><i class="dot dot--teal"></i>Resolvidos</span>
+                </div>
+              </div>
+              <div class="bar-chart" id="barChart" role="img" aria-label="Gráfico de chamados criados e resolvidos nos últimos sete dias"></div>
+            </article>
+
+            <article class="panel donut-panel">
+              <div class="panel-head">
+                <h2>Por categoria</h2>
+                <p>Distribuição de todos os chamados</p>
+              </div>
+              <div class="donut-wrap">
+                <div class="donut-box">
+                  <svg class="donut" id="donut" viewBox="0 0 42 42" aria-hidden="true">
+                    <circle class="donut-track" cx="21" cy="21" r="15.9155"></circle>
+                  </svg>
+                  <div class="donut-center">
+                    <strong id="donutTotal">0</strong>
+                    <span>chamados</span>
+                  </div>
+                </div>
+                <ul class="legend" id="donutLegend"></ul>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ============================== CHAMADOS ============================= -->
+        <section class="dashboard-grid" id="chamados" aria-label="Chamados e prioridades">
+          <article class="panel tickets-panel">
+            <div class="panel-head panel-head--row">
+              <div>
+                <h2>Chamados</h2>
+                <p id="ticketsSummary">Carregando…</p>
+              </div>
+              <span class="panel-icon" aria-hidden="true">
+                <svg class="ui-icon"><use href="#i-filter"></use></svg>
+              </span>
+            </div>
+
+            <div class="ticket-tools">
+              <div class="tabs" id="statusTabs" role="group" aria-label="Filtrar por status"></div>
+              <div class="select-wrap">
+                <label class="sr-only" for="priorityFilter">Filtrar por prioridade</label>
+                <select id="priorityFilter">
+                  <option value="todas">Todas as prioridades</option>
+                  <option value="critica">Crítica</option>
+                  <option value="alta">Alta</option>
+                  <option value="media">Média</option>
+                  <option value="baixa">Baixa</option>
+                </select>
+                <svg class="ui-icon select-arrow" aria-hidden="true"><use href="#i-chevron"></use></svg>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="tickets-table" id="ticketsTable">
+                <thead>
+                  <tr>
+                    <th scope="col">Chamado</th>
+                    <th scope="col">Solicitante</th>
+                    <th scope="col">Prioridade</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">SLA</th>
+                    <th scope="col"><span class="sr-only">Abrir</span></th>
+                  </tr>
+                </thead>
+                <tbody id="ticketsBody"></tbody>
+              </table>
+
+              <div class="empty-state" id="ticketsEmpty" hidden>
+                <span class="empty-icon" aria-hidden="true">
+                  <svg class="ui-icon"><use href="#i-search"></use></svg>
+                </span>
+                <h3>Nenhum chamado encontrado</h3>
+                <p>Tente outro termo de busca ou limpe os filtros para ver a fila completa.</p>
+                <button type="button" class="btn-soft" id="clearTicketFilters">Limpar filtros</button>
+              </div>
+            </div>
+
+            <div class="panel-foot">
+              <span id="ticketsInfo"></span>
+              <span class="foot-hint">Clique em um chamado para ver os detalhes</span>
+            </div>
+          </article>
+
+          <aside class="panel attention-panel" aria-labelledby="attentionTitle">
+            <div class="panel-head panel-head--row">
+              <div>
+                <h2 id="attentionTitle">Precisa de atenção</h2>
+                <p>Chamados abertos com SLA mais curto</p>
+              </div>
+              <span class="live-badge"><i class="pulse-dot"></i>Ao vivo</span>
+            </div>
+            <div class="attention-list" id="attentionList"></div>
+            <div class="tip-card">
+              <span class="tip-icon" aria-hidden="true">
+                <svg class="ui-icon"><use href="#i-spark"></use></svg>
+              </span>
+              <div>
+                <strong>Dica de atendimento</strong>
+                <p>Registre o primeiro contato no chamado em até 15 minutos. Isso acalma o solicitante e mantém o SLA transparente.</p>
+              </div>
+            </div>
+          </aside>
+        </section>
+
+        <!-- =========================== CONHECIMENTO =========================== -->
+        <section class="kb-section" id="conhecimento" aria-labelledby="kbTitle">
+          <div class="kb-head">
+            <div>
+              <p class="eyebrow">// Base de conhecimento</p>
+              <h2 id="kbTitle">Artigos <em>rápidos</em></h2>
+            </div>
+            <p>Respostas objetivas que o time usa no dia a dia — clique para abrir o passo a passo.</p>
+          </div>
+          <div class="kb-grid" id="kbGrid"></div>
+        </section>
+
+        <footer class="site-footer">
+          <p>TechDesk — projeto de estudo de <strong>Isac Santos</strong> em HTML, CSS e JavaScript puro.</p>
+          <p><a href="https://isacsantos01111-glitch.github.io/portifolio-principal/">Voltar ao portfólio <svg class="ui-icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a></p>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <!-- ============================ MODAL: NOVO CHAMADO ============================ -->
+  <div class="overlay" id="ticketOverlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="newTicketTitle" tabindex="-1">
+      <div class="modal-head">
+        <div class="modal-head-icon" aria-hidden="true">
+          <svg class="ui-icon"><use href="#i-ticket"></use></svg>
+        </div>
+        <div>
+          <p class="eyebrow">// Novo registro</p>
+          <h2 id="newTicketTitle">Abrir chamado</h2>
+        </div>
+        <button type="button" class="icon-btn modal-close" id="newTicketClose" aria-label="Fechar formulário">
+          <svg class="ui-icon"><use href="#i-x"></use></svg>
+        </button>
+      </div>
+
+      <form class="ticket-form" id="ticketForm" novalidate>
+        <div class="field">
+          <label for="fTitulo">Título do chamado</label>
+          <input type="text" id="fTitulo" name="titulo" maxlength="90" placeholder="Ex.: Notebook não conecta ao Wi-Fi" autocomplete="off" aria-describedby="errTitulo">
+          <p class="field-error" id="errTitulo" data-error="titulo"></p>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="fSolicitante">Solicitante</label>
+            <input type="text" id="fSolicitante" name="solicitante" maxlength="60" placeholder="Nome de quem abriu" autocomplete="off" aria-describedby="errSolicitante">
+            <p class="field-error" id="errSolicitante" data-error="solicitante"></p>
+          </div>
+          <div class="field">
+            <label for="fSetor">Setor</label>
+            <div class="select-wrap">
+              <select id="fSetor" name="setor"></select>
+              <svg class="ui-icon select-arrow" aria-hidden="true"><use href="#i-chevron"></use></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="fCategoria">Categoria</label>
+            <div class="select-wrap">
+              <select id="fCategoria" name="categoria"></select>
+              <svg class="ui-icon select-arrow" aria-hidden="true"><use href="#i-chevron"></use></svg>
+            </div>
+          </div>
+          <fieldset class="field priority-field">
+            <legend>Prioridade</legend>
+            <div class="priority-options" id="prioridadeGroup">
+              <label class="priority-option priority-option--critica">
+                <input type="radio" name="prioridade" value="critica">
+                <span><i></i>Crítica</span>
+              </label>
+              <label class="priority-option priority-option--alta">
+                <input type="radio" name="prioridade" value="alta">
+                <span><i></i>Alta</span>
+              </label>
+              <label class="priority-option priority-option--media">
+                <input type="radio" name="prioridade" value="media" checked>
+                <span><i></i>Média</span>
+              </label>
+              <label class="priority-option priority-option--baixa">
+                <input type="radio" name="prioridade" value="baixa">
+                <span><i></i>Baixa</span>
+              </label>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="field">
+          <label for="fDescricao">Descrição do problema</label>
+          <textarea id="fDescricao" name="descricao" rows="4" maxlength="600" placeholder="Conte o que aconteceu, desde quando e quais testes já foram feitos..." aria-describedby="errDescricao"></textarea>
+          <div class="field-foot">
+            <p class="field-error" id="errDescricao" data-error="descricao"></p>
+            <span class="char-count" id="charCount">0 / 600</span>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-soft" id="newTicketCancel">Cancelar</button>
+          <button type="submit" class="btn-primary">
+            <svg class="ui-icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+            <span>Abrir chamado</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================ MODAL: ARTIGO ============================ -->
+  <div class="overlay" id="articleOverlay" hidden>
+    <div class="modal modal--article" role="dialog" aria-modal="true" aria-labelledby="articleTitle" tabindex="-1">
+      <div class="article-hero" id="articleHero">
+        <span class="article-icon" aria-hidden="true">
+          <svg class="ui-icon"><use id="articleIconUse" href="#i-wifi"></use></svg>
+        </span>
+        <button type="button" class="icon-btn modal-close" id="articleClose" aria-label="Fechar artigo">
+          <svg class="ui-icon"><use href="#i-x"></use></svg>
+        </button>
+        <p class="article-meta" id="articleMeta"></p>
+        <h2 id="articleTitle"></h2>
+      </div>
+      <div class="article-body" id="articleBody"></div>
+    </div>
+  </div>
+
+  <!-- ============================ DRAWER: DETALHE ============================ -->
+  <div class="overlay overlay--drawer" id="detailOverlay" hidden>
+    <aside class="drawer" id="detailDrawer" role="dialog" aria-modal="true" aria-labelledby="detailTitle" tabindex="-1">
+      <div id="detailTop"></div>
+      <div class="drawer-scroll" id="detailBody"></div>
+      <div class="drawer-footer" id="detailFooter"></div>
+    </aside>
+  </div>
+
+  <!-- ============================== TOAST ============================== -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <svg class="ui-icon" aria-hidden="true"><use href="#i-check"></use></svg>
+    <span></span>
+  </div>
+</body>
+
+</html>
